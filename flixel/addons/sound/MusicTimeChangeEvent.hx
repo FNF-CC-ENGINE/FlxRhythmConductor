@@ -31,7 +31,7 @@ class MusicTimeChangeEvent
 {
 	public var time:Float;
 	public var duration:Float;
-	@:nullSafety(Off) public var endTime(get, null):Float;
+	public var endTime(get, never):Float;
 
 	public var ease:EaseFunction; // unused, if duration = 0
 	public var bpm:Float;
@@ -72,8 +72,8 @@ class MusicTimeChangeEvent
 
 	public static function sortTimeChanges(timeChangesArr:Array<MusicTimeChangeEvent>, descrease:Bool = false):Array<MusicTimeChangeEvent>
 	{
-		timeChangesArr.sort((a:MusicTimeChangeEvent,
-				b:MusicTimeChangeEvent) -> FlxSort.byValues(descrease ? FlxSort.DESCENDING : FlxSort.ASCENDING, a.time, b.time));
+		var order = descrease ? FlxSort.DESCENDING : FlxSort.ASCENDING;
+		timeChangesArr.sort((a:MusicTimeChangeEvent, b:MusicTimeChangeEvent) -> FlxSort.byValues(order, a.time, b.time));
 		return timeChangesArr;
 	}
 

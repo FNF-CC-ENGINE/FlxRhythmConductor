@@ -21,6 +21,22 @@ class FlxRhythmConductor implements IFlxDestroyable
 {
 	public static var instance(get, never):FlxRhythmConductor;
 
+	public static var measureHit(default, null):RhythmSignal<Int> = new RhythmSignal();
+
+	public static var beatHit(default, null):RhythmSignal<Int> = new RhythmSignal();
+
+	public static var stepHit(default, null):RhythmSignal<Int> = new RhythmSignal();
+
+	public static var bpmChange(default, null):FlxTypedSignal<Float->Void> = new FlxTypedSignal();
+
+	public var onMeasureHit(default, null):RhythmSignal<Int> = new RhythmSignal();
+
+	public var onBeatHit(default, null):RhythmSignal<Int> = new RhythmSignal();
+
+	public var onStepHit(default, null):RhythmSignal<Int> = new RhythmSignal();
+
+	public var onBpmChange(default, null):FlxTypedSignal<Float->Void> = new FlxTypedSignal();
+
 	public var target(get, set):Null<FlxSound>;
 
 	public var timeChanges:Array<MusicTimeChangeEvent> = [];
@@ -50,148 +66,6 @@ class FlxRhythmConductor implements IFlxDestroyable
 	public var currentStep(default, null):Int = 0;
 	public var currentStepTime(default, null):Float = 0;
 
-	public static var measureHit(default, null):RhythmSignal<Int> = new RhythmSignal<Int>();
-
-	public var onMeasureHit(default, null):RhythmSignal<Int> = new RhythmSignal<Int>();
-
-	public static var beatHit(default, null):RhythmSignal<Int> = new RhythmSignal<Int>();
-
-	public var onBeatHit(default, null):RhythmSignal<Int> = new RhythmSignal<Int>();
-
-	public static var stepHit(default, null):RhythmSignal<Int> = new RhythmSignal<Int>();
-
-	public var onStepHit(default, null):RhythmSignal<Int> = new RhythmSignal<Int>();
-
-	public static var bpmChange(default, null):RhythmSignal<Float> = new RhythmSignal<Float>();
-
-	public var onBpmChange(default, null):RhythmSignal<Float> = new RhythmSignal<Float>();
-
-	static function dispatchMeasureHit(measure:Int, backward:Bool):Void
-	{
-		FlxRhythmConductor.measureHit.dispatch(measure, backward);
-	}
-
-	static function dispatchBeatHit(beat:Int, backward:Bool):Void
-	{
-		FlxRhythmConductor.beatHit.dispatch(beat, backward);
-	}
-
-	static function dispatchStepHit(step:Int, backward:Bool):Void
-	{
-		FlxRhythmConductor.stepHit.dispatch(step, backward);
-	}
-
-	static function dispatchBpmChange(bpm:Float, backward:Bool):Void
-	{
-		FlxRhythmConductor.bpmChange.dispatch(bpm, backward);
-	}
-
-	static function setupSingleton(input:FlxRhythmConductor):Void
-	{
-		input.onMeasureHit.add(dispatchMeasureHit);
-
-		input.onBeatHit.add(dispatchBeatHit);
-
-		input.onStepHit.add(dispatchStepHit);
-
-		input.onBpmChange.add(dispatchBpmChange);
-	}
-
-	static function clearSingleton(input:FlxRhythmConductor):Void
-	{
-		input.onMeasureHit.remove(dispatchMeasureHit);
-
-		input.onBeatHit.remove(dispatchBeatHit);
-
-		input.onStepHit.remove(dispatchStepHit);
-
-		input.onBpmChange.remove(dispatchBpmChange);
-	}
-
-	var overrideBpm:Null<Float> = null;
-	// @:noCompletion var prevTimestamp:Float = 0;
-	@:noCompletion var prevTime:Float = 0;
-
-	@:noCompletion var _updateTarget:Null<FlxSound>;
-
-	static var _instance:Null<FlxRhythmConductor> = null;
-
-	var _target:Null<FlxSound> = null;
-
-	/**
-	 * The Contructor.
-	 */
-	public function new()
-	{
-		#if debug
-		connectWatch();
-		#end
-	}
-
-	public function connectWatch()
-	{
-		#if debug
-		FlxG.watch.add(this, 'musicPosition', 'musicPosition');
-		FlxG.watch.add(this, 'frameMusicPosition', 'frameMusicPosition');
-		FlxG.watch.add(this, 'currentBpm', 'currentBpm');
-
-		FlxG.watch.add(this, 'currentStepTime', 'currentStepTime');
-		FlxG.watch.add(this, 'currentBeatTime', 'currentBeatTime');
-		FlxG.watch.add(this, 'currentMeasureTime', 'currentMeasureTime');
-
-		FlxG.watch.add(this, 'currentStep', 'currentStep');
-		FlxG.watch.add(this, 'currentBeat', 'currentBeat');
-		FlxG.watch.add(this, 'currentMeasure', 'currentMeasure');
-
-		FlxG.watch.add(this, 'timeSignatureNumerator', 'timeSignatureNumerator');
-		FlxG.watch.add(this, 'timeSignatureDenominator', 'timeSignatureDenominator');
-
-		FlxG.signals.postUpdate.add(quickWatchStuff);
-		#end
-	}
-
-	public function removeWatch()
-	{
-		#if debug
-		@:nullSafety(Off)
-		{
-			FlxG.watch.remove(this, 'musicPosition');
-			FlxG.watch.remove(this, 'frameMusicPosition');
-			FlxG.watch.remove(this, 'currentBpm');
-
-			FlxG.watch.remove(this, 'currentStepTime');
-			FlxG.watch.remove(this, 'currentBeatTime');
-			FlxG.watch.remove(this, 'currentMeasureTime');
-
-			FlxG.watch.remove(this, 'currentStep');
-			FlxG.watch.remove(this, 'currentBeat');
-			FlxG.watch.remove(this, 'currentMeasure');
-
-			FlxG.watch.remove(this, 'timeSignatureNumerator');
-			FlxG.watch.remove(this, 'timeSignatureDenominator');
-
-			FlxG.signals.postUpdate.remove(quickWatchStuff);
-		}
-		#end
-	}
-
-	public function destroy():Void
-	{
-		timeChanges = [];
-
-		#if debug
-		removeWatch();
-		#end
-	}
-
-	public static function reset():Void
-	{
-		if (FlxRhythmConductor._instance != null)
-			FlxRhythmConductor._instance.destroy();
-
-		set_instance(new FlxRhythmConductor());
-	}
-
 	public var measureLengthMs(get, never):Float;
 
 	public var beatLengthMs(get, never):Float;
@@ -206,7 +80,108 @@ class FlxRhythmConductor implements IFlxDestroyable
 
 	public var timeSignatureDenominator(get, never):FlxTimeSignature;
 
+	@:noCompletion
+	static var _instance:Null<FlxRhythmConductor> = null;
+
+	@:noCompletion
+	static var _watchInstance:Null<FlxRhythmConductor> = null;
+
+	@:noCompletion
 	var _elapsed:Float = 0.0;
+
+	@:noCompletion
+	var overrideBpm:Null<Float> = null;
+
+	// @:noCompletion var prevTimestamp:Float = 0;
+
+	@:noCompletion
+	var prevTime:Float = 0;
+
+	@:noCompletion
+	var _updateTarget:Null<FlxSound>;
+
+	@:noCompletion
+	var _target:Null<FlxSound> = null;
+
+	/**
+	 * The Contructor.
+	 */
+	public function new() {}
+
+	public function connectWatch(force:Bool = false)
+	{
+		#if FLX_DEBUG
+		if (_watchInstance == this)
+			return;
+
+		if (_watchInstance != null)
+		{
+			if (force)
+				_watchInstance.removeWatch();
+			else
+				return;
+		}
+
+		_watchInstance = this;
+
+		for (i in [
+			'musicPosition',
+			'frameMusicPosition',
+			'currentBpm',
+			'currentStepTime',
+			'currentBeatTime',
+			'currentMeasureTime',
+			'currentStep',
+			'currentBeat',
+			'currentMeasure',
+			'timeSignatureNumerator',
+			'timeSignatureDenominator',
+		])
+			FlxG.watch.add(this, i, i);
+
+		FlxG.signals.postUpdate.add(quickWatchStuff);
+		#end
+	}
+
+	public function removeWatch()
+	{
+		#if FLX_DEBUG
+		if (_watchInstance == this)
+			_watchInstance = null;
+
+		for (i in [
+			'musicPosition',
+			'frameMusicPosition',
+			'currentBpm',
+			'currentStepTime',
+			'currentBeatTime',
+			'currentMeasureTime',
+			'currentStep',
+			'currentBeat',
+			'currentMeasure',
+			'timeSignatureNumerator',
+			'timeSignatureDenominator',
+		])
+			@:nullSafety(Off) FlxG.watch.remove(this, i);
+
+		FlxG.signals.postUpdate.remove(quickWatchStuff);
+		#end
+	}
+
+	public function destroy():Void
+	{
+		timeChanges = [];
+
+		removeWatch();
+	}
+
+	public static function reset():Void
+	{
+		if (FlxRhythmConductor._instance != null)
+			FlxRhythmConductor._instance.destroy();
+
+		set_instance(new FlxRhythmConductor());
+	}
 
 	public function update(?musicPos:Float) // TODO: Avoid constantly using iterations
 	{
@@ -217,7 +192,6 @@ class FlxRhythmConductor implements IFlxDestroyable
 		var oldStep:Int = this.currentStep;
 		var oldBpm:Float = this.currentBpm;
 
-		var frameMusicPos:Float = frameMusicPosition + FlxG.elapsed * Constants.MS_PER_SECS;
 		if (_updateTarget == null && musicPos == null)
 		{
 			_elapsed = FlxG.elapsed * Constants.MS_PER_SECS;
@@ -228,6 +202,7 @@ class FlxRhythmConductor implements IFlxDestroyable
 		{
 			var prevMusicPosition = musicPosition;
 			var musicPosValue:Float = musicPos ?? _updateTarget?.time ?? 0;
+			var frameMusicPos:Float = frameMusicPosition + FlxG.elapsed * Constants.MS_PER_SECS;
 
 			if (_updateTarget != null && !_updateTarget.playing)
 				frameMusicPos = frameMusicPosition;
@@ -265,10 +240,10 @@ class FlxRhythmConductor implements IFlxDestroyable
 		if (_updateTarget != null && overrideBpm == null && currentTimeChange == null)
 			trace("[WARNING] Unable to obtain timeChange, cancelling musicPos update.");
 		else
-			/* if (musicPosition > 0.0) */ _updateValues();
+			_updateValues();
 
 		if (currentBpm != oldBpm)
-			this.onBpmChange.dispatch(currentBpm, currentBpm < oldBpm);
+			this.onBpmChange.dispatch(currentBpm);
 
 		_dispatchChange(oldStep, currentStep, this.onStepHit);
 		_dispatchChange(oldBeat, currentBeat, this.onBeatHit);
@@ -345,25 +320,6 @@ class FlxRhythmConductor implements IFlxDestroyable
 		update(musicPosition);
 	}
 
-	static function quickWatchStuff()
-	{
-		FlxG.watch.addQuick("ct:time", FlxRhythmConductor.instance.currentTimeChange?.time);
-		FlxG.watch.addQuick("ct:dur", FlxRhythmConductor.instance.currentTimeChange?.duration);
-		FlxG.watch.addQuick("ct:etime", FlxRhythmConductor.instance.currentTimeChange?.endTime);
-		// FlxG.watch.addQuick("ct:ease", FlxRhythmConductor.instance.currentTimeChange?.ease);
-	}
-
-	function _updateValues()
-	{
-		currentStepTime = getCumulativeSteps(musicPosition);
-		currentBeatTime = currentStepTime / Constants.STEPS_PER_BEAT;
-		currentMeasureTime = getCumulativeMeasures(musicPosition);
-
-		currentStep = Math.floor(currentStepTime);
-		currentBeat = Math.floor(currentBeatTime);
-		currentMeasure = Math.floor(currentMeasureTime);
-	}
-
 	public function getCumulativeSteps(time:Float):Float
 	{
 		if (timeChanges.length == 0)
@@ -406,8 +362,6 @@ class FlxRhythmConductor implements IFlxDestroyable
 				if (interpDuration > 0)
 				{
 					var prevBpm = (i == 0) ? startBpm : timeChanges[i - 1].bpm;
-					var progress = (interpStart - event.time) / event.duration;
-					var progressEnd = (interpEnd - event.time) / event.duration;
 
 					var steps:Float = 0.0;
 					// var stepsPerPart:Int = 100;
@@ -417,7 +371,6 @@ class FlxRhythmConductor implements IFlxDestroyable
 					for (j in 0...stepsPerPart)
 					{
 						var partStart = interpStart + j * partDuration;
-						// var partProgress = (partStart - event.time) / event.duration;
 						var currentBpm = FlxMath.lerp(prevBpm, event.bpm, event.caltEase(partStart));
 						steps += partDuration * currentBpm.getStepsPerMs();
 					}
@@ -516,7 +469,6 @@ class FlxRhythmConductor implements IFlxDestroyable
 					for (j in 0...stepsPerPart)
 					{
 						var partStart = interpStart + j * partDuration;
-						// var partProgress = (partStart - event.time) / event.duration;
 						var currentBpm = FlxMath.lerp(prevBpm, event.bpm, event.caltEase(partStart));
 
 						var measureLengthMs = currentBpm.getMeasureLengthMs(lastTimeSignatureNum, lastTimeSignatureDen);
@@ -562,23 +514,46 @@ class FlxRhythmConductor implements IFlxDestroyable
 		return totalMeasures;
 	}
 
+	function _updateValues()
+	{
+		currentStepTime = getCumulativeSteps(musicPosition);
+		currentBeatTime = currentStepTime / Constants.STEPS_PER_BEAT;
+		currentMeasureTime = getCumulativeMeasures(musicPosition);
+
+		currentStep = Math.floor(currentStepTime);
+		currentBeat = Math.floor(currentBeatTime);
+		currentMeasure = Math.floor(currentMeasureTime);
+	}
+
+	function quickWatchStuff()
+	{
+		FlxG.watch.addQuick("ct:time", this.currentTimeChange?.time);
+		FlxG.watch.addQuick("ct:dur", this.currentTimeChange?.duration);
+		FlxG.watch.addQuick("ct:etime", this.currentTimeChange?.endTime);
+		// FlxG.watch.addQuick("ct:ease", this.currentTimeChange?.ease);
+	}
+
+	@:noCompletion
 	function _setTargetTime(time:Float) {
 		var _target:Null<FlxSound> = target;
 		if (_target != null)
 			_target.time = time;
 	}
 
-	inline function get_musicPosition():Float
+	@:noCompletion
+	function get_musicPosition():Float
 	{
 		return (musicPosition + musicPositionOffset).clamp(0, musicLength);
 	}
 
-	inline function get_frameMusicPosition():Float
+	@:noCompletion
+	function get_frameMusicPosition():Float
 	{
 		return (frameMusicPosition + musicPositionOffset).clamp(0, musicLength);
 	}
 
-	inline function set_percent(newPercent:Float):Float
+	@:noCompletion
+	function set_percent(newPercent:Float):Float
 	{
 		final newMusicPos = musicLength * newPercent;
 		_setTargetTime(newMusicPos);
@@ -586,16 +561,22 @@ class FlxRhythmConductor implements IFlxDestroyable
 		return newPercent;
 	}
 
-	inline function get_percent():Float
+	@:noCompletion
+	function get_percent():Float
 	{
 		return musicPosition / (Math.max(1, musicLength));
 	}
 
-	inline function get_musicLength():Float
+	@:noCompletion
+	function get_musicLength():Float
 	{
-		return target?.length ?? Constants.MS_PER_SECS; // 1000 ms
+		var t = target;
+		if (t == null)
+			return Constants.MS_PER_SECS; // 1000 ms
+		return t.length;
 	}
 
+	@:noCompletion
 	static function get_instance():FlxRhythmConductor
 	{
 		if (FlxRhythmConductor._instance == null)
@@ -607,6 +588,7 @@ class FlxRhythmConductor implements IFlxDestroyable
 		return FlxRhythmConductor._instance;
 	}
 
+	@:noCompletion
 	static function set_instance(newInstance:FlxRhythmConductor):FlxRhythmConductor
 	{
 		if (FlxRhythmConductor._instance != null)
@@ -620,51 +602,107 @@ class FlxRhythmConductor implements IFlxDestroyable
 		return FlxRhythmConductor._instance;
 	}
 
+	static function setupSingleton(input:FlxRhythmConductor):Void
+	{
+		input.onMeasureHit.add(dispatchMeasureHit);
+
+		input.onBeatHit.add(dispatchBeatHit);
+
+		input.onStepHit.add(dispatchStepHit);
+
+		input.onBpmChange.add(dispatchBpmChange);
+
+		input.connectWatch();
+	}
+
+	static function clearSingleton(input:FlxRhythmConductor):Void
+	{
+		input.onMeasureHit.remove(dispatchMeasureHit);
+
+		input.onBeatHit.remove(dispatchBeatHit);
+
+		input.onStepHit.remove(dispatchStepHit);
+
+		input.onBpmChange.remove(dispatchBpmChange);
+
+		input.removeWatch();
+	}
+
+	static function dispatchMeasureHit(measure:Int, backward:Bool):Void
+	{
+		FlxRhythmConductor.measureHit.dispatch(measure, backward);
+	}
+
+	static function dispatchBeatHit(beat:Int, backward:Bool):Void
+	{
+		FlxRhythmConductor.beatHit.dispatch(beat, backward);
+	}
+
+	static function dispatchStepHit(step:Int, backward:Bool):Void
+	{
+		FlxRhythmConductor.stepHit.dispatch(step, backward);
+	}
+
+	static function dispatchBpmChange(bpm:Float):Void
+	{
+		FlxRhythmConductor.bpmChange.dispatch(bpm);
+	}
+
+	@:noCompletion
 	function get_target():Null<FlxSound>
 	{
 		return _target ?? FlxG.sound?.music;
 	}
 
+	@:noCompletion
 	inline function set_target(newTarget:Null<FlxSound>):Null<FlxSound>
 	{
 		return _target = newTarget;
 	}
 
-	function get_measureLengthMs():Float
+	@:noCompletion
+	inline function get_measureLengthMs():Float
 	{
 		return currentBpm.getMeasureLengthMs(timeSignatureNumerator, timeSignatureDenominator);
 	}
 
-	function get_beatLengthMs():Float
+	@:noCompletion
+	inline function get_beatLengthMs():Float
 	{
 		return currentBpm.getBeatLengthMs();
 	}
 
+	@:noCompletion
 	inline function get_stepLengthMs():Float
 	{
 		return currentBpm.getStepLengthMs();
 	}
 
-	function get_beatsPerMeasure():Float
+	@:noCompletion
+	inline function get_beatsPerMeasure():Float
 	{
 		return FlxRhythmConductorUtil.getBeatsPerMeasure(timeSignatureNumerator, timeSignatureDenominator);
 	}
 
-	function get_stepsPerMeasure():Int
+	@:noCompletion
+	inline function get_stepsPerMeasure():Int
 	{
 		return FlxRhythmConductorUtil.getStepsPerMeasure(timeSignatureNumerator, timeSignatureDenominator);
 	}
 
-	inline function get_timeSignatureNumerator():FlxTimeSignature
+	@:noCompletion
+	function get_timeSignatureNumerator():FlxTimeSignature
 	{
 		return currentTimeChange?.timeSignatureNum ?? Constants.TIME_SIGNATURE_NUM;
 	}
 
-	inline function get_timeSignatureDenominator():FlxTimeSignature
+	@:noCompletion
+	function get_timeSignatureDenominator():FlxTimeSignature
 	{
 		return currentTimeChange?.timeSignatureDen ?? Constants.TIME_SIGNATURE_DEN;
 	}
 
+	@:noCompletion
 	function get_currentBpm():Float
 	{
 		if (overrideBpm != null)
@@ -673,6 +711,7 @@ class FlxRhythmConductor implements IFlxDestroyable
 		return getCurrentTimeChangeBPMAccurate(musicPosition);
 	}
 
+	@:noCompletion
 	function get_startBpm():Float
 	{
 		if (overrideBpm != null)

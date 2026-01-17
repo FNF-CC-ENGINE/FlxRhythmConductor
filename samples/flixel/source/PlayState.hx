@@ -94,7 +94,7 @@ class PlayState extends FlxState
 	{
 		musicPath = "assets/music/third-sanctuary.ogg";
 		haxeFlixelLogoLeft.angle = haxeFlixelLogoRight.angle = 0;
-		FlxRhythmConductor.reset();
+		resetAndReconnectWatch();
 		FlxG.sound.playMusic(musicPath, 1);
 		FlxRhythmConductor.instance.onBeatHit.add((beat:Int, backward:Bool) ->
 		{
@@ -114,7 +114,7 @@ class PlayState extends FlxState
 	{
 		musicPath = "assets/music/its_t_v_time.ogg";
 		haxeFlixelLogoLeft.angle = haxeFlixelLogoRight.angle = 0;
-		FlxRhythmConductor.reset();
+		resetAndReconnectWatch();
 		FlxG.sound.playMusic(musicPath, 1);
 		FlxRhythmConductor.instance.loadMetaFromFilePath(musicPath);
 		FlxRhythmConductor.instance.onBeatHit.add((beat:Int, backward:Bool) ->
@@ -132,7 +132,7 @@ class PlayState extends FlxState
 	{
 		musicPath = "assets/music/its_t_v_time_with_no_timeChanges_file.ogg";
 		haxeFlixelLogoLeft.angle = haxeFlixelLogoRight.angle = 0;
-		FlxRhythmConductor.reset();
+		resetAndReconnectWatch();
 		FlxG.sound.playMusic(musicPath, 1);
 		FlxRhythmConductor.instance.onBeatHit.add((beat:Int, backward:Bool) ->
 		{
@@ -152,7 +152,7 @@ class PlayState extends FlxState
 	{
 		musicPath = "assets/music/phone_call.ogg";
 		haxeFlixelLogoLeft.angle = haxeFlixelLogoRight.angle = 0;
-		FlxRhythmConductor.reset();
+		resetAndReconnectWatch();
 		FlxG.sound.playMusic(musicPath, 1);
 		FlxRhythmConductor.instance.onBeatHit.add((beat:Int, backward:Bool) ->
 		{
@@ -172,7 +172,7 @@ class PlayState extends FlxState
 	{
 		musicPath = "assets/music/trouble_maker.ogg";
 		haxeFlixelLogoLeft.angle = haxeFlixelLogoRight.angle = 0;
-		FlxRhythmConductor.reset();
+		resetAndReconnectWatch();
 		FlxG.sound.playMusic(musicPath, 1);
 		FlxRhythmConductor.instance.onBeatHit.add((beat:Int, backward:Bool) ->
 		{
@@ -192,7 +192,7 @@ class PlayState extends FlxState
 	{
 		musicPath = "assets/music/bpmtest.ogg";
 		haxeFlixelLogoLeft.angle = haxeFlixelLogoRight.angle = 0;
-		FlxRhythmConductor.reset();
+		resetAndReconnectWatch();
 		FlxG.sound.playMusic(musicPath, 1);
 		FlxRhythmConductor.instance.onBeatHit.add((beat:Int, backward:Bool) ->
 		{
@@ -208,18 +208,23 @@ class PlayState extends FlxState
 		FlxRhythmConductor.instance.loadMetaFromFilePath(musicPath);
 	}
 
+	function resetAndReconnectWatch()
+	{
+		// Kills FlxRhythmConductor, but doesn't kill music, so it will just load defualt timeChange and track time!
+		FlxRhythmConductor.reset();
+		FlxRhythmConductor.instance.connectWatch(true);
+	}
+
 	public override function update(elapsed:Float)
 	{
 		if (FlxG.keys.justPressed.Z)
 		{
-			// Kills FlxRhythmConductor, but doesn't kill music, so it will just load defualt timeChange and track time!
-			FlxRhythmConductor.reset();
+			resetAndReconnectWatch();
 		}
 
 		if (FlxG.keys.justPressed.X)
 		{
-			// Kills FlxRhythmConductor, but doesn't kill music, so it will just load defualt timeChange and track time!
-			FlxRhythmConductor.reset();
+			resetAndReconnectWatch();
 			FlxG.sound.music?.destroy();
 			FlxG.sound.music = null;
 		}

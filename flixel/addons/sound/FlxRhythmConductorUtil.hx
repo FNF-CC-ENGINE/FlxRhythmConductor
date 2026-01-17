@@ -82,7 +82,7 @@ class FlxRhythmConductorUtil
 				return arrayOfChanges;
 			}
 			catch (e)
-				FlxG.log.error('[ERROR] Can\t load .${FlxRhythmConductorConstants.META_FILE_EXT} file for $path');
+				FlxG.log.error('[ERROR] Can\'t load .${FlxRhythmConductorConstants.META_FILE_EXT} file for $path');
 		}
 		FlxG.log.error('[ERROR] Can\'t load timeChanges for $path');
 		return [];
