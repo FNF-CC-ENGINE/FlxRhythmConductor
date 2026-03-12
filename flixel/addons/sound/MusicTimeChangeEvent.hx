@@ -62,12 +62,10 @@ class MusicTimeChangeEvent
 		return FlxRhythmConductorUtil.clamp((time - this.time) / duration, 0, 1);
 	}
 
+	@:nullSafety(Off)
 	public static function getEaseFromName(ease:String):EaseFunction
 	{
-		if (Reflect.hasField(FlxEase, ease))
-			return Reflect.field(FlxEase, ease);
-
-		return FlxEase.linear;
+		return Reflect.hasField(FlxEase, ease) ? Reflect.field(FlxEase, ease) : FlxEase.linear;
 	}
 
 	public static function sortTimeChanges(timeChangesArr:Array<MusicTimeChangeEvent>, descrease:Bool = false):Array<MusicTimeChangeEvent>
