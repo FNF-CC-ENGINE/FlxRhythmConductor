@@ -74,7 +74,7 @@ class FlxRhythmConductor implements IFlxDestroyable
 
 	public var beatsPerMeasure(get, never):Float;
 
-	public var stepsPerMeasure(get, never):Int;
+	public var stepsPerMeasure(get, never):Float;
 
 	public var timeSignatureNumerator(get, never):FlxTimeSignature;
 
@@ -685,7 +685,7 @@ class FlxRhythmConductor implements IFlxDestroyable
 	}
 
 	@:noCompletion
-	inline function get_stepsPerMeasure():Int
+	inline function get_stepsPerMeasure():Float
 	{
 		return FlxRhythmConductorUtil.getStepsPerMeasure(timeSignatureNumerator, timeSignatureDenominator);
 	}

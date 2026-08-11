@@ -3,7 +3,6 @@ package flixel.addons.sound;
 import flixel.addons.sound.FlxRhythmConductor;
 import flixel.addons.sound.MusicTimeChangeEvent;
 import flixel.addons.sound.MusicTimeChangeEvent.MusicTimeChangeData;
-import flixel.addons.sound.FlxTimeSignature;
 import openfl.utils.Assets;
 import haxe.Json;
 
@@ -24,9 +23,9 @@ class FlxRhythmConductorUtil
 		return bpm / FlxRhythmConductorConstants.MS_PER_MIN;
 	}
 
-	public inline static function getStepsPerMeasure(timeSignNum:FlxTimeSignature, timeSignDec:FlxTimeSignature):Int
+	public inline static function getStepsPerMeasure(timeSignNum:FlxTimeSignature, timeSignDec:FlxTimeSignature):Float
 	{
-		return Math.floor(getTimeSignatureFactor(timeSignNum, timeSignDec) * FlxRhythmConductorConstants.STEPS_PER_BEAT * FlxRhythmConductorConstants.STEPS_PER_BEAT);
+		return getTimeSignatureFactor(timeSignNum, timeSignDec) * FlxRhythmConductorConstants.STEPS_PER_BEAT * FlxRhythmConductorConstants.STEPS_PER_BEAT;
 	}
 
 	public inline static function getBeatsPerMeasure(timeSignNum:FlxTimeSignature, timeSignDec:FlxTimeSignature):Float
