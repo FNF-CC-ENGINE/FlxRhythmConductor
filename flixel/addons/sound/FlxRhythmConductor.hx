@@ -16,7 +16,7 @@ import haxe.Log;
 using flixel.addons.sound.FlxRhythmConductorUtil;
 
 typedef RhythmSignal<T> = FlxTypedSignal<(time:T, backward:Bool)->Void>;
-@:nullSafety
+
 class FlxRhythmConductor implements IFlxDestroyable
 {
 	public static var instance(get, never):FlxRhythmConductor;
@@ -589,7 +589,7 @@ class FlxRhythmConductor implements IFlxDestroyable
 	}
 
 	@:noCompletion
-	static function set_instance(newInstance:FlxRhythmConductor):FlxRhythmConductor
+	static function set_instance(newInstance:FlxRhythmConductor):Null<FlxRhythmConductor>
 	{
 		if (FlxRhythmConductor._instance != null)
 			clearSingleton(FlxRhythmConductor._instance);

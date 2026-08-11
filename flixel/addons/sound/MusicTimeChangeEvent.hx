@@ -26,7 +26,6 @@ typedef MusicTimeChangeData =
 	var ease:Null<String>;
 }
 
-@:nullSafety
 class MusicTimeChangeEvent
 {
 	public var time:Float;
@@ -62,10 +61,15 @@ class MusicTimeChangeEvent
 		return FlxRhythmConductorUtil.clamp((time - this.time) / duration, 0, 1);
 	}
 
-	@:nullSafety(Off)
-	public static function getEaseFromName(ease:String):EaseFunction
+	public static function getEaseFromName(easeName:String):EaseFunction
 	{
-		return Reflect.hasField(FlxEase, ease) ? Reflect.field(FlxEase, ease) : FlxEase.linear;
+		var func:EaseFunction = FlxEase.linear;
+		if (Reflect.hasField(FlxEase, easeName))
+			try
+			{
+				func = cast Reflect.field(FlxEase, easeName);
+			}
+		return func;
 	}
 
 	public static function sortTimeChanges(timeChangesArr:Array<MusicTimeChangeEvent>, descrease:Bool = false):Array<MusicTimeChangeEvent>

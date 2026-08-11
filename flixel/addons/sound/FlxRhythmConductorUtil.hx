@@ -7,7 +7,6 @@ import flixel.addons.sound.FlxTimeSignature;
 import openfl.utils.Assets;
 import haxe.Json;
 
-@:nullSafety
 class FlxRhythmConductorUtil
 {
 	public inline static function clamp(value:Float, min:Float, end:Float):Float
