@@ -183,6 +183,7 @@ class FlxRhythmConductor implements IFlxDestroyable
 		set_instance(new FlxRhythmConductor());
 	}
 
+	@:nullSafety(Off)
 	public function update(?musicPos:Float) // TODO: Avoid constantly using iterations
 	{
 		_updateTarget = target;
@@ -203,13 +204,11 @@ class FlxRhythmConductor implements IFlxDestroyable
 			var prevMusicPosition = musicPosition;
 			var musicPosValue:Float = musicPos ?? _updateTarget?.time ?? 0;
 			var frameMusicPos:Float = frameMusicPosition + FlxG.elapsed * Constants.MS_PER_SECS;
-			
-			final isTargetPlaying:Bool = _updateTarget?.playing ?? false;
 
-			if (_updateTarget != null && !isTargetPlaying)
+			if (_updateTarget != null && !_updateTarget.playing)
 				frameMusicPos = frameMusicPosition;
 
-			if (isTargetPlaying)
+			if (_updateTarget != null && _updateTarget.playing)
 			{
 				musicPosition = musicPosValue.clamp(0, musicLength);
 				frameMusicPosition = frameMusicPos.clamp(0, musicLength);
