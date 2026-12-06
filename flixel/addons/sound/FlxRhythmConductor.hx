@@ -200,15 +200,16 @@ class FlxRhythmConductor implements IFlxDestroyable
 		}
 		else
 		{
-			final targetSound = _updateTarget;
 			var prevMusicPosition = musicPosition;
-			var musicPosValue:Float = musicPos ?? targetSound?.time ?? 0;
+			var musicPosValue:Float = musicPos ?? _updateTarget?.time ?? 0;
 			var frameMusicPos:Float = frameMusicPosition + FlxG.elapsed * Constants.MS_PER_SECS;
+			
+			final isTargetPlaying:Bool = _updateTarget?.playing ?? false;
 
-			if (targetSound != null && !targetSound.playing)
+			if (_updateTarget != null && !isTargetPlaying)
 				frameMusicPos = frameMusicPosition;
 
-			if (targetSound != null && targetSound.playing)
+			if (isTargetPlaying)
 			{
 				musicPosition = musicPosValue.clamp(0, musicLength);
 				frameMusicPosition = frameMusicPos.clamp(0, musicLength);
